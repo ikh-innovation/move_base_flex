@@ -45,6 +45,7 @@
 
 #include <mbf_abstract_nav/MoveBaseFlexConfig.h>
 
+#include <atomic>
 #include <string>
 
 namespace mbf_abstract_nav
@@ -121,8 +122,8 @@ protected:
   //! the controlling thread object
   boost::thread thread_;
 
-  //! flag for canceling controlling
-  bool cancel_;
+  //! flag for canceling controlling; written by cancel() and read by the execution thread
+  std::atomic<bool> cancel_;
 
   //! the last received plugin execution outcome
   uint32_t outcome_;
