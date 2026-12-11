@@ -51,7 +51,7 @@ AbstractRecoveryExecution::AbstractRecoveryExecution(
     const mbf_utility::RobotInformation &robot_info,
     const MoveBaseFlexConfig &config) :
   AbstractExecutionBase(name, robot_info),
-    behavior_(recovery_ptr), state_(INITIALIZED)
+    behavior_(recovery_ptr), state_(INITIALIZED), behavior_done_(false)
 {
   // dynamically reconfigurable parameters
   reconfigure(config);
@@ -90,6 +90,12 @@ typename AbstractRecoveryExecution::RecoveryState AbstractRecoveryExecution::get
 bool AbstractRecoveryExecution::cancel()
 {
   cancel_ = true;
+  // The plugin is shared by all runs: a cancel that reaches it after its run has ended
+  // would stop its next run at once
+  if (behavior_done_)
+  {
+    return true;
+  }
   // returns false if cancel is not implemented or rejected by the recovery behavior (will run until completion)
   if (!behavior_->cancel())
   {
@@ -117,6 +123,7 @@ void AbstractRecoveryExecution::run()
   try
   {
     outcome_ = behavior_->runBehavior(message_);
+    behavior_done_ = true;
     if (cancel_)
     {
       setState(CANCELED);
@@ -128,11 +135,13 @@ void AbstractRecoveryExecution::run()
   }
   catch (boost::thread_interrupted &ex)
   {
+    behavior_done_ = true;
     ROS_WARN_STREAM("Recovery \"" << name_ << "\" interrupted!");
     setState(STOPPED);
   }
   catch (...)
   {
+    behavior_done_ = true;
     ROS_FATAL_STREAM("Unknown error occurred in recovery behavior \"" << name_ << "\": " << boost::current_exception_diagnostic_information());
     setState(INTERNAL_ERROR);
   }

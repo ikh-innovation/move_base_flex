@@ -41,6 +41,7 @@
 #ifndef MBF_ABSTRACT_NAV__ABSTRACT_RECOVERY_EXECUTION_H_
 #define MBF_ABSTRACT_NAV__ABSTRACT_RECOVERY_EXECUTION_H_
 
+#include <atomic>
 #include <map>
 #include <string>
 #include <vector>
@@ -168,6 +169,9 @@ namespace mbf_abstract_nav
 
     //! current internal state
     RecoveryState state_;
+
+    //! true once runBehavior has returned: a later cancel must not reach the plugin
+    std::atomic<bool> behavior_done_;
   };
 
 } /* namespace mbf_abstract_nav */
