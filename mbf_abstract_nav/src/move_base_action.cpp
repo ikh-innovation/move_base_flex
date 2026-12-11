@@ -437,6 +437,11 @@ void MoveBaseAction::actionExePathDone(const actionlib::SimpleClientGoalState& s
     ROS_DEBUG_STREAM_NAMED("move_base_lost_action_fix", "actionExePathDone: Stepping in to save a lost action goal...");
     move_base_result_.outcome = mbf_msgs::MoveBaseResult::INTERNAL_ERROR;
     move_base_result_.message = "ExePath action of move_base_flex was lost!";
+    // Leave EXE_PATH so the replanning thread stops sending plans for the finished goal
+    if (action_state_ == EXE_PATH)
+    {
+      action_state_ = FAILED;
+    }
     goal_handle_.setCanceled(move_base_result_, move_base_result_.message);
     return;
   }
