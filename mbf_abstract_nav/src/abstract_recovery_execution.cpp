@@ -110,8 +110,6 @@ bool AbstractRecoveryExecution::isPatienceExceeded()
 
 void AbstractRecoveryExecution::run()
 {
-  cancel_ = false; // reset the canceled state
-
   time_mtx_.lock();
   start_time_ = ros::Time::now();
   time_mtx_.unlock();
