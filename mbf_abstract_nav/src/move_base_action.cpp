@@ -293,6 +293,8 @@ void MoveBaseAction::actionExePathFeedback(const mbf_msgs::ExePathFeedbackConstP
         move_base_result_.final_pose = robot_pose_;
         move_base_result_.angle_to_goal = move_base_feedback.angle_to_goal;
         move_base_result_.dist_to_goal = move_base_feedback.dist_to_goal;
+        // Leave EXE_PATH so the replanning thread stops sending plans for the aborted goal.
+        action_state_ = FAILED;
         goal_handle_.setAborted(move_base_result_, move_base_result_.message);
       }
     }
